@@ -16,7 +16,7 @@ each is a fact about one installation.
 
 The wildcard-safety logic is a set of filters in this collection (`hosting_edge_captured`,
 `hosting_edge_winner`, `hosting_edge_winner_diff`, `hosting_edge_existing_hosts`,
-`hosting_edge_merge_ingress`, `hosting_edge_cert_missing`, ...), each documented with `ansible-doc
+`hosting_edge_specific_hosts`, `hosting_edge_merge_ingress`, `hosting_edge_cert_missing`, ...), each documented with `ansible-doc
 -t filter`.
 
 ## Example
@@ -68,7 +68,8 @@ existing app deliberately treats differently. Before any write the role:
    ingress hostnames and every Access app's domains;
 2. **fails if any existing hostname falls under a new wildcard** (`hosting_edge_captured`), at any
    depth, while correctly treating the wildcard's own apex and suffix lookalikes
-   (`xdev.example.com`) as *not* captured;
+   (`xdev.example.com`) as *not* captured. The one exception is a hostname decided by an Access
+   app named in `cloudflare_hosting_edge_specific_app_names` (see below);
 3. **fails if adding the new apps would change which Access app wins for any existing hostname**
    (`hosting_edge_winner_diff`, most-specific-wins), computed on the real app list with the new
    apps added -- defence in depth behind (2);
@@ -102,6 +103,23 @@ read as "no packs".
   wildcard names resolve there only once that copy carries them too.
 * A per-app Access override for a public app. Add a more specific Access app for that hostname;
   the wildcard does not need to change.
+
+## A more specific app under a wildcard
+
+An exact-hostname Access app for one service under a tier (say `app-service-auth` for
+`app.apps.example.com`) is a name under the wildcard, so the capture check refuses it. When that
+app is deliberate, name it:
+
+```yaml
+cloudflare_hosting_edge_specific_app_names: [app-service-auth]
+```
+
+Its hostnames are then left out of the **capture** check only. The **winner diff** still runs over
+every existing hostname, including these, and it is what proves the wildcard changes nothing for
+them: an exact hostname beats any wildcard, so the named app keeps deciding its name before and
+after. The role fails if a named app does not exist, or if any of its domains has a wildcard or a
+path (such an app does not win by exact-hostname specificity alone). This is not the same as the
+role's own apps, which leave both checks.
 
 ## Testing
 

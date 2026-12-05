@@ -1,0 +1,30 @@
+# Copyright: (c) 2026, Richard Lynch
+# GNU General Public License v3.0+ (see https://www.gnu.org/licenses/gpl-3.0.txt)
+---
+DOCUMENTATION:
+  name: hosting_edge_specific_hosts
+  short_description: Return the exact hostnames of named Access applications, refusing any that are not exact
+  author: Richard Lynch (@Richard-Lynch)
+  description:
+    - Returns the hostnames of the applications named in I(names), lower-cased, sorted and de-duplicated.
+    - Fails if a name matches no application, if an application has no domain, or if any of its domains
+      carries a wildcard or a path. Such an application is not decided by exact-hostname specificity alone.
+    - The caller leaves these hostnames out of the capture check only. An exact application keeps winning
+      under a new wildcard, and C(hosting_edge_winner_diff) over the full list of hostnames is what proves it.
+  options:
+    _input:
+      description: Access applications as the Cloudflare API returns them.
+      type: list
+      required: true
+    names:
+      description: Names of the exact-hostname applications to resolve.
+      type: list
+      required: true
+EXAMPLES: |
+  - name: Leave a deliberate exact-hostname app out of the capture check
+    ansible.builtin.set_fact:
+      specific_hosts: "{{ access_apps | richard_lynch.network.hosting_edge_specific_hosts(['app-service-auth']) }}"
+RETURN:
+  _value:
+    description: The applications' hostnames, sorted.
+    type: list

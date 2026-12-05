@@ -79,6 +79,57 @@
           - "_apps | richard_lynch.network.hosting_edge_winner_diff(_apps + [{'name': 'oops', 'domain': 'other.example.com'}], ['api.example.com', 'other.example.com']) == ['other.example.com']"
         quiet: true
 
+    # ---------------------------------------------------------------- exact-hostname apps
+    - name: A NAMED exact app under a wildcard leaves the capture check, and the winner diff still sees it
+      ansible.builtin.assert:
+        that:
+          - _specific == ['app.apps.example.com']
+          # capture: the named app's host is left out, so the gate passes
+          - _wild | richard_lynch.network.hosting_edge_captured(_existing | difference(_specific)) == []
+          # winner diff: over the FULL list, which still holds the host; the exact app keeps winning
+          - "'app.apps.example.com' in _existing"
+          - (_apps + [_app]) | richard_lynch.network.hosting_edge_winner_diff(_apps + [_app] + _new, _existing) == []
+          - (_apps + [_app] + _new) | richard_lynch.network.hosting_edge_winner('app.apps.example.com') == 'app-service-auth'
+          # and it is a real check: with the exact app gone after the write, the diff names the host
+          - (_apps + [_app]) | richard_lynch.network.hosting_edge_winner_diff(_apps + _new, _existing) == ['app.apps.example.com']
+        quiet: true
+      vars:
+        _specific: "{{ (_apps + [_app]) | richard_lynch.network.hosting_edge_specific_hosts(['app-service-auth']) }}"
+        _existing: "{{ [] | richard_lynch.network.hosting_edge_existing_hosts([], _apps + [_app], ['hosting-dev-wildcard', 'hosting-prod-wildcard']) }}"
+        _app: { name: app-service-auth, domain: "app.apps.example.com", self_hosted_domains: ["app.apps.example.com"] }
+        _new:
+          - { name: hosting-dev-wildcard, domain: "*.dev.example.com" }
+          - { name: hosting-prod-wildcard, domain: "*.apps.example.com" }
+
+    - name: The same exact app NOT named is still captured (must fail the gate)
+      ansible.builtin.assert:
+        that:
+          - _wild | richard_lynch.network.hosting_edge_captured(_existing | difference(_specific)) == ['app.apps.example.com']
+        quiet: true
+      vars:
+        _specific: "{{ (_apps + [_app]) | richard_lynch.network.hosting_edge_specific_hosts([]) }}"
+        _existing: "{{ [] | richard_lynch.network.hosting_edge_existing_hosts([], _apps + [_app], []) }}"
+        _app: { name: app-service-auth, domain: "app.apps.example.com", self_hosted_domains: ["app.apps.example.com"] }
+
+    - name: Each named app that is not a live exact-hostname app is refused, for the stated reason
+      ansible.builtin.include_tasks: _expect_specific_hosts_error.yml
+      vars:
+        case: "{{ item }}"
+      loop:
+        - id: wildcard-domain
+          apps: "{{ _apps }}"
+          names: [zone-wide]
+          expect: "must be an exact hostname"
+        - id: path-domain
+          apps: "{{ _apps }}"
+          names: [tool-path]
+          expect: "no path"
+        - id: not-a-live-app
+          apps: "{{ _apps }}"
+          names: [app-service-auth]
+          expect: "does not exist"
+      loop_control: { label: "{{ item.id }}" }
+
     # ---------------------------------------------------------------- ingress merge
     - name: Merging keeps all existing rules, adds two, catch-all last
       ansible.builtin.assert:

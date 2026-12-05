@@ -24,6 +24,7 @@ plugins/filter/hosting_edge_cert_missing.yml
 plugins/filter/hosting_edge_existing_hosts.yml
 plugins/filter/hosting_edge_matches.yml
 plugins/filter/hosting_edge_merge_ingress.yml
+plugins/filter/hosting_edge_specific_hosts.yml
 plugins/filter/hosting_edge_winner.yml
 plugins/filter/hosting_edge_winner_diff.yml
 plugins/filter/hosting_edge_winner_map.yml
@@ -60,6 +61,7 @@ roles/cloudflare_hosting_edge/meta/argument_specs.py
 roles/cloudflare_hosting_edge/meta/argument_specs.yml
 roles/cloudflare_hosting_edge/meta/main.yml
 roles/cloudflare_hosting_edge/molecule/default/_expect_filter_error.yml
+roles/cloudflare_hosting_edge/molecule/default/_expect_specific_hosts_error.yml
 roles/cloudflare_hosting_edge/molecule/default/converge.yml
 roles/cloudflare_hosting_edge/molecule/default/molecule.yml
 roles/cloudflare_hosting_edge/molecule/default/verify.yml
