@@ -116,6 +116,20 @@ argument_specs = ArgumentSpecs(
                     default="24h",
                     description=["Access session length for the new apps."],
                 ),
+                "cloudflare_hosting_edge_specific_app_names": OptionSpec(
+                    type="list",
+                    elements="str",
+                    default=[],
+                    version_added="1.2",
+                    description=[
+                        "Names of existing Access apps that deliberately decide one exact hostname",
+                        "under a tier wildcard (a more specific app for one service). Their hostnames",
+                        "are left out of the capture check only; the winner diff still covers them",
+                        "and proves the exact app keeps winning. Each named app must exist, and every",
+                        "domain it has must be an exact hostname with no star and no path, or the",
+                        "role fails.",
+                    ],
+                ),
             },
         ),
         "acm": ArgumentSpec(

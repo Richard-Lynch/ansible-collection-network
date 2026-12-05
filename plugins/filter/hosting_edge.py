@@ -15,6 +15,7 @@ The question these answer is the one a wildcard raises: could `*.dev.example.com
   hosting_edge_winner_map(apps, hosts)       {host: winning app name or None}
   hosting_edge_winner_diff(before, after, hosts)  hosts whose winning app differs
   hosting_edge_existing_hosts(dns, ingress, apps, own)  every hostname that exists today
+  hosting_edge_specific_hosts(apps, names)   the exact hostnames of named apps, or raise
   hosting_edge_merge_ingress(before, wanted) the ingress list to PUT, or raise
   hosting_edge_cert_missing(packs, hosts)    wildcard hosts NOT covered by an ACTIVE pack
 """
@@ -110,6 +111,30 @@ def hosting_edge_existing_hosts(dns_records, ingress_hostnames, apps, own_app_na
     return sorted({h.lower() for h in out if h and not str(h).startswith("*.")})
 
 
+def hosting_edge_specific_hosts(apps, names):
+    """The hostnames of the named Access apps, each of which must exist and decide only exact
+    hostnames (no wildcard, no path). The caller leaves these out of the CAPTURE check: an exact
+    app keeps winning under a new wildcard. The winner diff still runs over them, and is what
+    proves it. Raises on a name that is not a live app or an app that is not exact."""
+    out = []
+    for name in names or []:
+        matched = [a for a in apps or [] if a.get("name") == name]
+        if not matched:
+            raise AnsibleFilterError("specific Access app %r does not exist" % name)
+        for app in matched:
+            doms = _domains(app)
+            if not doms:
+                raise AnsibleFilterError("specific Access app %r has no domain" % name)
+            for d in doms:
+                if "*" in str(d) or "/" in str(d):
+                    raise AnsibleFilterError(
+                        "specific Access app %r has domain %r; it must be an exact hostname, "
+                        "with no wildcard and no path" % (name, d)
+                    )
+            out += [str(d).lower() for d in doms]
+    return sorted(set(out))
+
+
 def hosting_edge_merge_ingress(before, wanted):
     """The full ingress list to PUT. `PUT .../configurations` REPLACES the whole list, so this keeps
     every existing rule byte-identical, replaces/adds only the `wanted` hostnames, and keeps the
@@ -158,6 +183,7 @@ class FilterModule(object):
             "hosting_edge_winner_map": hosting_edge_winner_map,
             "hosting_edge_winner_diff": hosting_edge_winner_diff,
             "hosting_edge_existing_hosts": hosting_edge_existing_hosts,
+            "hosting_edge_specific_hosts": hosting_edge_specific_hosts,
             "hosting_edge_merge_ingress": hosting_edge_merge_ingress,
             "hosting_edge_cert_missing": hosting_edge_cert_missing,
         }

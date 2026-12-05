@@ -144,6 +144,67 @@ def test_existing_hosts():
     assert out == sorted(set(out))
 
 
+# ------------------------------------------------------------------------------------ specific apps
+# A deliberate exact-hostname app for one service under a tier wildcard.
+SPECIFIC = {
+    "name": "app-service-auth",
+    "domain": "app.apps.example.com",
+    "self_hosted_domains": ["app.apps.example.com"],
+}
+
+
+def test_specific_hosts_named_exact_app_passes_capture():
+    apps = APPS + [SPECIFIC]
+    existing = he.hosting_edge_existing_hosts(
+        [{"name": "App.apps.example.com"}], [], apps, ["hosting-dev", "hosting-prod"]
+    )
+    specific = he.hosting_edge_specific_hosts(apps, ["app-service-auth"])
+    assert specific == ["app.apps.example.com"]
+    remaining = [h for h in existing if h not in specific]
+    assert he.hosting_edge_captured(WILD, remaining) == []
+
+
+def test_specific_hosts_unnamed_exact_app_still_captured():
+    apps = APPS + [SPECIFIC]
+    existing = he.hosting_edge_existing_hosts([], [], apps, ["hosting-dev", "hosting-prod"])
+    specific = he.hosting_edge_specific_hosts(apps, [])
+    assert specific == []
+    remaining = [h for h in existing if h not in specific]
+    assert he.hosting_edge_captured(WILD, remaining) == ["app.apps.example.com"]
+
+
+def test_specific_hosts_winner_diff_still_sees_the_named_host():
+    apps = APPS + [SPECIFIC]
+    existing = he.hosting_edge_existing_hosts([], [], apps, ["hosting-dev", "hosting-prod"])
+    assert "app.apps.example.com" in existing
+    # the exact app keeps winning under the new wildcard, so the gate passes ...
+    assert he.hosting_edge_winner_diff(apps, apps + NEW, existing) == []
+    # ... and it is a real check: were the exact app gone after the write, the diff would say so
+    assert he.hosting_edge_winner_diff(apps, APPS + NEW, existing) == ["app.apps.example.com"]
+
+
+@pytest.mark.parametrize(
+    "app,reason",
+    [
+        ({"name": "app-service-auth", "domain": "*.apps.example.com"}, "exact hostname"),
+        (
+            {
+                "name": "app-service-auth",
+                "domain": "app.apps.example.com",
+                "self_hosted_domains": ["app.apps.example.com", "*.apps.example.com"],
+            },
+            "exact hostname",
+        ),
+        ({"name": "app-service-auth", "domain": "app.apps.example.com/mcp"}, "no path"),
+        ({"name": "app-service-auth"}, "no domain"),
+        ({"name": "other", "domain": "app.apps.example.com"}, "does not exist"),
+    ],
+)
+def test_specific_hosts_refuses(app, reason):
+    with pytest.raises(he.AnsibleFilterError, match=reason):
+        he.hosting_edge_specific_hosts(APPS + [app], ["app-service-auth"])
+
+
 # ------------------------------------------------------------------------------------ merge
 def test_merge_adds_before_catch_all_and_is_idempotent():
     after = he.hosting_edge_merge_ingress(INGRESS, [DEV_RULE])

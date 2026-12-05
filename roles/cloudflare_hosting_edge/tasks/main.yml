@@ -208,6 +208,16 @@
       {{ _cfhe_dns_list | richard_lynch.network.hosting_edge_existing_hosts(
            _cfhe_tunnel_ingress_all, _cfhe_app_list, _cfhe_apps | map(attribute='name') | list) }}
 
+- name: Resolve the caller's exact-hostname Access apps (each must exist, with no wildcard and no path)
+  # A deliberate, more specific app for one name under a wildcard keeps deciding that name: an
+  # exact hostname beats any wildcard. Its hostnames leave the CAPTURE check only. The winner diff
+  # below still runs over the FULL list, and it is the proof that the wildcard changes nothing for
+  # them. Not own_app_names: that would drop them from the winner diff too.
+  ansible.builtin.set_fact:
+    _cfhe_specific_hosts: >-
+      {{ _cfhe_app_list | richard_lynch.network.hosting_edge_specific_hosts(
+           cloudflare_hosting_edge_specific_app_names) }}
+
 - name: HARD GATE — no existing DNS name, tunnel hostname or Access app domain falls under a new wildcard
   # THE gate this role exists for. If `foo.dev.example.com` already exists, the dev wildcard would
   # re-authenticate it with different policies; if an existing app BYPASSES auth for a name under
@@ -220,10 +230,13 @@
       Rename or remove those first; do not publish the wildcard over them.
     success_msg: >-
       None of the {{ _cfhe_existing_hosts | length }} existing hostnames falls under
-      {{ _cfhe_wildcards }}.
+      {{ _cfhe_wildcards }}, leaving out the exact-app hostnames {{ _cfhe_specific_hosts }}
+      (the winner diff checks those).
     quiet: false
   vars:
-    _cfhe_captured: "{{ _cfhe_wildcards | richard_lynch.network.hosting_edge_captured(_cfhe_existing_hosts) }}"
+    _cfhe_captured: >-
+      {{ _cfhe_wildcards | richard_lynch.network.hosting_edge_captured(
+           _cfhe_existing_hosts | difference(_cfhe_specific_hosts)) }}
 
 - name: Simulate the Access apps AFTER the write
   ansible.builtin.set_fact:

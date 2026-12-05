@@ -9,6 +9,13 @@ All notable changes to this collection are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the collection
 uses [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] — 2026-12-05
+
+### Added
+
+- `cloudflare_hosting_edge` option `cloudflare_hosting_edge_specific_app_names` (default `[]`): Access apps that deliberately decide one exact hostname under a tier wildcard. Their hostnames are left out of the capture check, so a more specific app for one service no longer blocks a re-run. The winner diff still runs over every existing hostname and proves the exact app keeps winning. Each named app must exist, and each of its domains must be an exact hostname with no wildcard and no path, or the role fails.
+- Filter `hosting_edge_specific_hosts`: the exact hostnames of named Access apps, refusing a name that is not a live app or an app with a wildcard or path domain.
+
 ## [1.1.1] — 2026-11-06
 
 ### Changed
