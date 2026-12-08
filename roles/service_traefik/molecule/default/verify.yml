@@ -63,8 +63,19 @@
           - _routes.results[1].files | map(attribute='path') | map('basename') | sort == ['ssl.yml', 'upstream-auth.yml', 'whoami.yml']
           - (_routes.results[1].files | selectattr('path', 'search', 'upstream-auth') | first).mode == '0640'
 
+    - name: Access log field modes — none by default, the caller's set rendered, headers untouched
+      ansible.builtin.assert:
+        that:
+          - _sd.accesslog.fields.defaultMode == 'keep'
+          - "'names' not in _sd.accesslog.fields"
+          - "_sf.accesslog.fields.names == {'RequestPath': 'drop', 'ClientUsername': 'redact'}"
+          - _sf.accesslog.fields.defaultMode == 'keep'
+          - _sf.accesslog.fields.headers.defaultMode == 'drop'
+          - "'names' not in _sd.accesslog.fields.headers"
+
     - name: Refusals — each was stopped by the gate that names it
       ansible.builtin.assert:
         that:
           - (_f['refusals.json'] | from_json).missing | bool
           - (_f['refusals.json'] | from_json).dup | bool
+          - (_f['refusals.json'] | from_json).mode | bool

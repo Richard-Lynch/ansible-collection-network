@@ -47,6 +47,14 @@ too; restrict it with a firewall, or add a middleware to the router in your own 
 `traefik_servers_insecure_skip_verify` (default `false`) turns off TLS verification for every
 HTTPS upstream. Prefer a per-service `serversTransport` with the upstream's CA.
 
+## Access log fields
+
+The static config keeps every access log field and drops every header. A field that can carry a
+credential, such as `RequestPath` with a query string, is dropped per field with
+`traefik_accesslog_field_names`, a mapping of field name to `keep`, `drop` or `redact`, rendered
+under `accesslog.fields.names` (for example `RequestPath: drop`). The default `{}` renders no
+`names` block, so the file is unchanged; any other mode is refused.
+
 ## Forward authentication (optional)
 
 An auth service that accepts callers by source address needs Traefik at a fixed address on a

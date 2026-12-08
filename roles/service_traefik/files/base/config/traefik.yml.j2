@@ -55,6 +55,12 @@ accesslog:
     defaultMode: keep
     # names:
     #   ClientUsername: drop
+{% if traefik_accesslog_field_names %}
+    names:
+{% for _field, _mode in traefik_accesslog_field_names.items() %}
+      {{ _field }}: {{ _mode }}
+{% endfor %}
+{% endif %}
     headers:
 {# `drop`, not `keep`: keeping every header on every request multiplies the access log's volume,
    and headers are where credentials live — an Authorization header kept here lands in the

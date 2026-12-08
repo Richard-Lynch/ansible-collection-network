@@ -125,6 +125,18 @@ argument_specs = ArgumentSpecs(
                         "per-service serversTransport with the backend's CA.",
                     ],
                 ),
+                "traefik_accesslog_field_names": OptionSpec(
+                    type="dict",
+                    required=False,
+                    default={},
+                    description=[
+                        "Per-field access log modes, rendered under accesslog.fields.names. Each key",
+                        "is a traefik access log field name and each value is keep, drop or redact;",
+                        "any other value is refused. The static config keeps every field by default,",
+                        "so a field that can carry a credential, such as RequestPath with a query",
+                        "string, is dropped here. Empty renders no names block.",
+                    ],
+                ),
                 "traefik_dashboard_host": OptionSpec(
                     type="str",
                     required=True,
