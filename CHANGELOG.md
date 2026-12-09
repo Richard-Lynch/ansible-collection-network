@@ -9,6 +9,12 @@ All notable changes to this collection are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the collection
 uses [Semantic Versioning](https://semver.org/).
 
+## [1.3.0] — 2026-12-09
+
+### Added
+
+- `service_traefik` option `traefik_accesslog_field_names` (default `{}`): a mapping of access log field name to `keep`, `drop` or `redact`, rendered under `accesslog.fields.names`. The static config keeps every field by default, so a field that can carry a credential, such as `RequestPath` with a query string, reached the log store; a caller can now drop or redact it. The default renders the same file as before, and any other mode is refused before anything is written.
+
 ## [1.2.0] — 2026-12-05
 
 ### Added
