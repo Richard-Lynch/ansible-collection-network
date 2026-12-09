@@ -17,6 +17,7 @@
         - full/config/traefik.yml
         - full/config/dynamic/upstream-auth.yml
         - refusals.json
+        - restarts.json
 
     - name: Index them
       ansible.builtin.set_fact:
@@ -79,3 +80,15 @@
           - (_f['refusals.json'] | from_json).missing | bool
           - (_f['refusals.json'] | from_json).dup | bool
           - (_f['refusals.json'] | from_json).mode | bool
+
+    - name: A changed base config restarts traefik; an unchanged re-run does not
+      vars:
+        _rs: "{{ _f['restarts.json'] | from_json }}"
+      ansible.builtin.assert:
+        that:
+          - _rs.first
+          - not _rs.same
+          # The near-miss that motivated it: only traefik.yml's accesslog changed, nothing that
+          # would recreate the container, and the restart still fires.
+          - _rs.static
+        fail_msg: "restart decisions {{ _rs }}: a static config change must restart traefik, a no-op must not"

@@ -35,7 +35,9 @@ you, or by both of your directories) is refused.
 serves whatever is in the directory. List the basename in `traefik_retired_dynamic_files` to
 remove it.
 
-A changed route file restarts the container.
+A changed route file restarts the container, and so does a changed base config (compose
+project, `app.env`, or the static `traefik.yml`): traefik reads its static config only at
+startup, and a file edit under a bind mount does not recreate it.
 
 ## Exposure
 

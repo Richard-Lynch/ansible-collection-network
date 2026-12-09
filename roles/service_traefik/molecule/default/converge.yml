@@ -69,6 +69,61 @@
         traefik_forward_auth_traefik_ip: 198.51.100.2
         molecule_upstream_credential: "user:molecule-pass"
 
+    - name: Record whether the first full run asked for a restart
+      ansible.builtin.set_fact:
+        _restart_first: "{{ _traefik_base_restart is changed }}"
+      tags: [molecule-idempotence-notest]
+
+    - name: Re-run the full options unchanged
+      ansible.builtin.include_role:
+        name: service_traefik
+      vars: &full_again
+        <<: *required
+        traefik_config_dir: "{{ _base }}/full"
+        traefik_container_name: edge-proxy
+        traefik_network: edge
+        traefik_bind_address: ""
+        traefik_http_port: 8080
+        traefik_https_port: 8443
+        traefik_servers_insecure_skip_verify: true
+        traefik_accesslog_field_names:
+          RequestPath: drop
+          ClientUsername: redact
+        traefik_acme_resolver: le
+        traefik_dynamic_templates_dir: "{{ playbook_dir }}/fixtures/templates"
+        traefik_retired_dynamic_files: [retired.yml]
+        traefik_forward_auth_network: auth-net
+        traefik_forward_auth_subnet: 198.51.100.0/24
+        traefik_forward_auth_traefik_ip: 198.51.100.2
+        molecule_upstream_credential: "user:molecule-pass"
+      tags: [molecule-idempotence-notest]
+
+    - name: Record whether the unchanged re-run asked for a restart
+      ansible.builtin.set_fact:
+        _restart_same: "{{ _traefik_base_restart is changed }}"
+      tags: [molecule-idempotence-notest]
+
+    - name: Re-run with only one static access log setting changed
+      ansible.builtin.include_role:
+        name: service_traefik
+      vars:
+        <<: *full_again
+        traefik_accesslog_field_names:
+          RequestPath: drop
+          ClientUsername: drop
+      tags: [molecule-idempotence-notest]
+
+    - name: Record whether the static-only change asked for a restart
+      ansible.builtin.set_fact:
+        _restart_static: "{{ _traefik_base_restart is changed }}"
+      tags: [molecule-idempotence-notest]
+
+    - name: Put the full render back to the declared options (verify reads it)
+      ansible.builtin.include_role:
+        name: service_traefik
+      vars: *full_again
+      tags: [molecule-idempotence-notest]
+
     - name: A missing route directory must stop the run
       block:
         - name: Run the role with a route directory that does not exist
@@ -125,4 +180,10 @@
       ansible.builtin.copy:
         dest: "{{ _base }}/refusals.json"
         content: "{{ {'missing': _missing_refused, 'dup': _dup_refused, 'mode': _mode_refused} | to_json }}"
+
+    - name: Keep the restart decisions for verify
+      ansible.builtin.copy:
+        dest: "{{ _base }}/restarts.json"
+        content: "{{ {'first': _restart_first, 'same': _restart_same, 'static': _restart_static} | to_json }}"
         mode: "0644"
+      tags: [molecule-idempotence-notest]
