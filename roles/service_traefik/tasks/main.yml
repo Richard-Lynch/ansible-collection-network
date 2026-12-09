@@ -85,6 +85,18 @@
     deployment_config_source: "{{ _traefik_base_src }}"
     deployment_config_destination: "{{ traefik_config_dir }}"
 
+# traefik reads its static config (traefik.yml: entrypoints, providers, accesslog) only at
+# startup, and a changed file under a bind mount does not recreate the container, so without this
+# a static change lands on disk and is not in effect until something else restarts traefik. The
+# task reports a change only when deployment_config wrote a file.
+- name: Restart traefik when its base config changed (the static config is read only at startup)
+  ansible.builtin.debug:
+    msg: The base config changed, so traefik restarts at the end of the play.
+  when: deployment_config_changed | default(false) | bool
+  changed_when: true
+  notify: Restart traefik
+  register: _traefik_base_restart
+
 - name: Ensure the dynamic + letsencrypt directories exist
   ansible.builtin.file:
     path: "{{ traefik_config_dir }}/{{ item }}"
