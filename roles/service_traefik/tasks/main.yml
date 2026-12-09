@@ -18,6 +18,15 @@
     quiet: true
   no_log: true
 
+- name: HARD GATE — every access log field mode is one traefik accepts
+  ansible.builtin.assert:
+    that:
+      - traefik_accesslog_field_names.values() | reject('in', ['keep', 'drop', 'redact']) | list | length == 0
+    fail_msg: >-
+      traefik_accesslog_field_names values must be keep, drop or redact; got
+      {{ traefik_accesslog_field_names }}.
+    quiet: true
+
 # A fileglob over a directory that does not exist yields nothing, and copying nothing reports
 # success — so a mistyped path would deploy a proxy with no routes and say ok.
 - name: Read the route source directories on the controller

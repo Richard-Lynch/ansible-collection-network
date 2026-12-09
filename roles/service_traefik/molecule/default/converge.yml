@@ -58,6 +58,9 @@
         traefik_http_port: 8080
         traefik_https_port: 8443
         traefik_servers_insecure_skip_verify: true
+        traefik_accesslog_field_names:
+          RequestPath: drop
+          ClientUsername: redact
         traefik_acme_resolver: le
         traefik_dynamic_templates_dir: "{{ playbook_dir }}/fixtures/templates"
         traefik_retired_dynamic_files: [retired.yml]
@@ -100,8 +103,26 @@
           ansible.builtin.set_fact:
             _dup_refused: "{{ ansible_failed_task.name is search('no route file name is supplied twice') }}"
 
+    - name: An access log field mode traefik does not accept must stop the run
+      block:
+        - name: Run the role with a misspelled field mode
+          ansible.builtin.include_role:
+            name: service_traefik
+          vars:
+            <<: *required
+            traefik_config_dir: "{{ _base }}/badmode"
+            traefik_accesslog_field_names:
+              RequestPath: dropp
+        - name: Not reached
+          ansible.builtin.set_fact:
+            _mode_refused: false
+      rescue:
+        - name: Record which task refused it
+          ansible.builtin.set_fact:
+            _mode_refused: "{{ ansible_failed_task.name is search('every access log field mode is one traefik accepts') }}"
+
     - name: Keep the refusal results for verify
       ansible.builtin.copy:
         dest: "{{ _base }}/refusals.json"
-        content: "{{ {'missing': _missing_refused, 'dup': _dup_refused} | to_json }}"
+        content: "{{ {'missing': _missing_refused, 'dup': _dup_refused, 'mode': _mode_refused} | to_json }}"
         mode: "0644"

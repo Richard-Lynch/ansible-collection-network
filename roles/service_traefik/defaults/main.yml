@@ -50,6 +50,13 @@ traefik_acme_resolver__default: letsencryptresolver
 # per-service serversTransport with the backend's CA.
 traefik_servers_insecure_skip_verify__default: false
 
+# Per-field access log modes, rendered under accesslog.fields.names. Each key
+# is a traefik access log field name and each value is keep, drop or redact;
+# any other value is refused. The static config keeps every field by default,
+# so a field that can carry a credential, such as RequestPath with a query
+# string, is dropped here. Empty renders no names block.
+traefik_accesslog_field_names__default: {}
+
 # Optional controller directory of route TEMPLATES (*.j2), rendered into
 # config/dynamic/ without the .j2 suffix at mode 0640 — the place for a route
 # that carries a secret (a forwardAuth header, an upstream credential). Empty
