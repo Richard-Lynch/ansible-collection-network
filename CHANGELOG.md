@@ -9,6 +9,12 @@ All notable changes to this collection are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the collection
 uses [Semantic Versioning](https://semver.org/).
 
+## [1.3.1] — 2026-12-09
+
+### Fixed
+
+- `service_traefik` restarts traefik when its base config changes: the compose project, `app.env` or the static `traefik.yml`. traefik reads its static config only at startup, and a changed file under a bind mount does not recreate the container, so a static change such as `traefik_accesslog_field_names` landed on disk and was not in effect until something else restarted traefik.
+
 ## [1.3.0] — 2026-12-09
 
 ### Added

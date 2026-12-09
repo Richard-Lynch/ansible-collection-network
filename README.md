@@ -42,7 +42,7 @@ or pin it in `requirements.yml`:
 ```yaml
 collections:
   - name: richard_lynch.network
-    version: "1.3.0"
+    version: "1.3.1"
 ```
 
 Requires ansible-core >=2.19.0.
