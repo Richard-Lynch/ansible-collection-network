@@ -231,11 +231,11 @@ def main() -> int:
     write_status(status_file, relays, counters, started)
     next_status = time.monotonic() + 30
     while True:
-        ready, _, _ = select.select([s[0] for s in socks.values()], [], [], 30)
+        ready = select.select([s[0] for s in socks.values()], [], [], 30)[0]
         for rx in ready:
-            _, tx, r = socks[rx.fileno()]
-            data, anc, _flags, (src, sport) = rx.recvmsg(65535, socket.CMSG_SPACE(12))
-            dst = pktinfo_dst(anc) or ""
+            tx, r = socks[rx.fileno()][1:]
+            data, ancdata, _flags, (src, sport) = rx.recvmsg(65535, socket.CMSG_SPACE(12))
+            dst = pktinfo_dst(ancdata) or ""
             why = verdict(src, dst, len(data), r)
             if why == "relay" and not limiter.allow(time.monotonic()):
                 why = "rate_limited"

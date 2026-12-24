@@ -56,7 +56,7 @@
   # PROVEN CAPABLE OF FAILING: add a VLAN to the expected list that the guest has no leg on and
   # this fires naming it.
   #
-  # Compares against addresses READ FROM THE GUEST, so a mis-tagged leg cannot satisfy it: the
+  # Compares against addresses READ FROM THE GUEST, so a mistagged leg cannot satisfy it: the
   # address for a VLAN cannot appear unless the guest is genuinely in that VLAN's subnet.
   ansible.builtin.assert:
     that:

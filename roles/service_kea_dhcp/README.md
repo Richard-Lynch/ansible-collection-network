@@ -9,7 +9,7 @@ signing each update with a TSIG key (`ddns_tsig_key_name`).
   subnets/pools + `domain-name-servers` option from `kea_vlans`. Lease DB is a memfile persisted in the
   `kea_dhcp_dhcp_leases` volume (`/var/lib/kea/dhcp.leases`) — **the lease DB must be preserved across
   any host migration**, or every client is treated as new.
-- `kea-dhcp-ddns` (pinned 2.5.8) — receives NCRs from dhcp4 (`:53001`) and sends TSIG-signed DNS UPDATEs
+- `kea-dhcp-ddns` (pinned 2.5.8) — receives NCRs from dhcp4 (`:53001`) and sends TSIG-signed DNS UPDATE messages
   to bind9 for the forward + reverse zones of each VLAN.
 - `entrypoint.sh` resolves the ddns container IP into the dhcp4 config at start.
 

@@ -102,7 +102,7 @@ class Packet(unittest.TestCase):
 class Rate(unittest.TestCase):
     def test_burst_then_refill(self):
         r = RateLimiter(3, now=0.0)
-        self.assertEqual([r.allow(0.0) for _ in range(4)], [True, True, True, False])
+        self.assertEqual([r.allow(0.0) for _attempt in range(4)], [True, True, True, False])
         self.assertFalse(r.allow(0.1))  # 0.3 tokens: not yet
         self.assertTrue(r.allow(0.5))  # refilled past 1
 

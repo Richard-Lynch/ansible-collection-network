@@ -50,7 +50,7 @@
       '{{ _c_1p_p12pw }}'. Refusing to build an unprotected bundle containing a private key.
     quiet: true
 
-- name: "Bundle {{ client.name }} as PKCS#12 for iOS"
+- name: "Bundle as PKCS#12 for iOS: {{ client.name }}"
   # The password is read from the ENVIRONMENT, not from argv: argv is visible to any other process
   # on the controller via ps, so a literal there would leak the one thing protecting the private
   # key in the bundle.

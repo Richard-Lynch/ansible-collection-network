@@ -152,7 +152,7 @@
   changed_when: false
 
 - name: Parse the user list
-  # `null` (no users yet) and `[]` both mean none; anything unparseable fails here rather than
+  # `null` (no users yet) and `[]` both mean none; anything unparsable fails here rather than
   # reading as "nobody exists" and creating duplicates.
   ansible.builtin.set_fact:
     _headscale_existing_users: "{{ (_headscale_users_raw.stdout | from_json or []) | map(attribute='name') | list }}"

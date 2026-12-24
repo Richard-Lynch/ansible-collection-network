@@ -150,7 +150,7 @@
          | selectattr('hostname', 'defined') | map(attribute='hostname') | list }}
 
 - name: HARD GATE — every listing parsed into something, and the DNS listing is COMPLETE
-  # A capture check over a truncated or unparseable listing passes vacuously: "nothing under this
+  # A capture check over a truncated or unparsable listing passes vacuously: "nothing under this
   # wildcard" is exactly what an empty list says. The account is known to hold the zone-wide
   # wildcard app, at least one tunnel and DNS records, so empty means unread.
   ansible.builtin.assert:

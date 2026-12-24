@@ -341,7 +341,7 @@ argument_specs = ArgumentSpecs(
                     required=False,
                     default=True,
                     description=[
-                        "Answer DHCPNAK rather than staying silent when a client REQUESTs an",
+                        "Answer DHCPNAK rather than staying silent when a client requests an",
                         "address we will not grant. Kea's default is false = ignore, which turns a",
                         "renumber into a slow mystery: the client retries its old address, gets",
                         "nothing, limps to lease expiry and only THEN rediscovers.",
