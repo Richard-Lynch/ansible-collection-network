@@ -9,6 +9,12 @@ All notable changes to this collection are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the collection
 uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- `config_vlan_probe`: variables in `broadcast_relay.py` are renamed for ansible-test's lint. The relay's behaviour is unchanged, but the file's checksum is not, so the first converge after the next release restarts the broadcast relay once.
+
 ## [1.3.1] — 2026-12-09
 
 ### Fixed

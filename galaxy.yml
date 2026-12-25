@@ -64,6 +64,7 @@ build_ignore:
   - typos.base.toml
   - zizmor.yml
   - collections.galaxy
+  - deps-baseline.json
   - devkit.toml
   - dist
   - export.manifest
