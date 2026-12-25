@@ -21,7 +21,9 @@
 .github/repo-settings.json
 .github/rulesets/ci-ansible.json
 .github/rulesets/main.json
+.github/rulesets/release-tag-creation.json
 .github/rulesets/tags.json
+.github/workflows/ansible-disclose.yml
 .github/workflows/ansible-release.yml
 .github/workflows/ansible.yml
 .github/workflows/ci.yml
@@ -31,6 +33,7 @@
 .github/workflows/release.yml
 .github/workflows/runner-guards.yml
 .gitignore
+.gitleaksignore
 .hadolint.yaml
 .pre-commit-config.yaml
 .python-version
