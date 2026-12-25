@@ -86,6 +86,7 @@ build_ignore:
   - roles/*/defaults/SKIP
   - .github
   - .gitignore
+  - .gitleaksignore
   # template-core's files (the repo's tooling, not the collection's content)
   - "*/PURPOSE.md"
   - .claude

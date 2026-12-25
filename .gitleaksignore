@@ -1,0 +1,3 @@
+# One finding `gitleaks` has in the history, by its full fingerprint (commit:file:rule:line): the
+# documented fake WireGuard key of a molecule scenario, in the repository's first commit.
+e1fa25d6557d26cd684b283db2876a82dfa6e09f:roles/service_wireguard_peer/molecule/default/converge.yml:generic-api-key:11
