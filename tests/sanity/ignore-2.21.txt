@@ -1,7 +1,3 @@
-.githooks/pre-commit shebang # template-core's hook shim, not collection content
-.githooks/pre-push shebang # template-core's hook shim, not collection content
-ci/affected-scenarios.sh shellcheck:SC2086
-ci/affected-scenarios.sh shellcheck:SC2164
 roles/config_vlan_probe/files/broadcast_relay.py shebang
 roles/config_vlan_probe/files/test_broadcast_relay.py shebang
 roles/config_vlan_probe/files/wake_endpoint.py shebang
