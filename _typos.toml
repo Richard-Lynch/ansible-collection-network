@@ -12,4 +12,3 @@ passin = "passin" # openssl's `-passin` option
 # Whole identifiers that typos would otherwise split at a change of case.
 [default.extend-identifiers]
 UPnP = "UPnP" # the Universal Plug and Play protocol's name, in unifi_network's README
-hw_addres = "hw_addres" # the misspelt key that service_kea_dhcp's argument spec names as the one it rejects
