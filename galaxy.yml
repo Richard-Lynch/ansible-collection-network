@@ -26,10 +26,10 @@ dependencies:
   community.docker: ">=4.0.0"
   community.general: ">=10.0.0"
   richard_lynch.common: ">=1.0.0,<2.0.0"
-repository: https://github.com/Richard-Lynch/ansible-collection-network
-documentation: https://github.com/Richard-Lynch/ansible-collection-network/blob/main/README.md
-homepage: https://github.com/Richard-Lynch/ansible-collection-network
-issues: https://github.com/Richard-Lynch/ansible-collection-network/issues
+repository: https://github.com/code-is-magic/ansible-collection-network
+documentation: https://github.com/code-is-magic/ansible-collection-network/blob/main/README.md
+homepage: https://github.com/code-is-magic/ansible-collection-network
+issues: https://github.com/code-is-magic/ansible-collection-network/issues
 build_ignore:
   # Local and secret files a checkout often holds, by common name. A name not listed is packed,
   # so build from a fresh clone (README.md).
