@@ -7,8 +7,8 @@
 
   vars:
     _tmp: "{{ lookup('env', 'MOLECULE_EPHEMERAL_DIRECTORY') | default('/tmp', true) }}/wg"
-    # A syntactically valid but meaningless key — never a real one.
-    _fake_key: "QFXaJ1yqEuc5C5tHTVEB6EQvxvZ6qsNjF3rMKvVvS1o="
+    # The shape of a WireGuard key (32 bytes in base64), but plainly text: never a real one.
+    _fake_key: "{{ 'molecule-test-only-not-a-secret!' | b64encode }}"
     _fake_pub: "hV1xkxPHXQFsVvVXBw4KRuVMk6zZ0aQ5nT8vLwXyZ3E="
 
   tasks:
