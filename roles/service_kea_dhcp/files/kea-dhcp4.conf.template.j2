@@ -10,13 +10,13 @@
       "dhcp-socket-type": "{{ kea_socket_type | default('udp') }}"
     },
     {# AUTHORITATIVE: this is the only DHCP server for the subnets it serves, so when a client
-       REQUESTs an address we will not grant (e.g. one it holds from an older, wider pool), answer
+       sends a REQUEST for an address we will not grant (e.g. one it holds from an older, wider pool), answer
        DHCPNAK rather than staying silent.
 
        Kea's default is false = ignore. That turns a renumber into a slow mystery: the client keeps
        retrying its old address, gets nothing, limps to lease expiry and only THEN
        rediscovers — long after any cutover verification has gone green. With authoritative=true the
-       client is NAKed immediately, re-DISCOVERs, and moves within seconds — visible and fast. #}
+       client is NAKed immediately, sends a new DISCOVER, and moves within seconds — visible and fast. #}
     "authoritative": {{ kea_authoritative | default(true) | to_json }},
 
     {# SERVER IDENTIFIER (DHCP option 54) — the address clients unicast their T1 renewal to.

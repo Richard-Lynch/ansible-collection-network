@@ -11,7 +11,7 @@
     src: "{{ bind9_config_dir }}/config/named.conf"
   register: _rz_conf
 
-- name: "Record — find {{ bind9_parent_domain }}'s zone stanza and its allow-update"
+- name: "Record — find the zone stanza and its allow-update of {{ bind9_parent_domain }}"
   vars:
     _rz_text: "{{ _rz_conf.content | b64decode }}"
     _rz_zone: >-

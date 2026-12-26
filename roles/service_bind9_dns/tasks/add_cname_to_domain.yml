@@ -39,7 +39,7 @@
     - _rz_dynamic | bool
     - bind9_record_infra_exception | default(false) | bool
 
-- name: "Add_cname — {{ bind9_state | default('present') }} CNAME {{ bind9_sub_domain }}.{{ bind9_parent_domain }} -> {{ bind9_domain }}"
+- name: "Add_cname — {{ (bind9_state | default('present')) ~ ' CNAME ' ~ bind9_sub_domain ~ '.' ~ bind9_parent_domain ~ ' -> ' ~ bind9_domain }}"
   when: not (_rz_dynamic | bool)
   ansible.builtin.blockinfile:
     path: "{{ bind9_config_dir }}/zones/{{ bind9_parent_domain }}.zone"

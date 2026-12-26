@@ -23,7 +23,7 @@
     _dr_port: "{{ bind9_dns_service_port | default(53) }}"
     _dr_want: "{{ [_dr_value] if (bind9_state | default('present')) == 'present' else [] }}"
   block:
-    - name: "Dynamic record — what bind9 serves for {{ _dr_fqdn }} {{ _dr_type }}"
+    - name: "Dynamic record — what bind9 serves for {{ _dr_fqdn ~ ' ' ~ _dr_type }}"
       ansible.builtin.command:
         argv: [dig, -p, "{{ _dr_port }}", "@{{ _dr_server }}", "{{ _dr_fqdn }}", "{{ _dr_type }}", +short, +time=3, +tries=2]
       register: _dr_before
@@ -70,7 +70,7 @@
           changed_when: false
           no_log: true
 
-        - name: "Dynamic record — {{ 'replace' if _dr_want | length > 0 else 'delete' }} {{ _dr_fqdn }} {{ _dr_type }}"
+        - name: "Dynamic record — {{ ('replace' if _dr_want | length > 0 else 'delete') ~ ' ' ~ _dr_fqdn ~ ' ' ~ _dr_type }}"
           # Delete the whole RRset, then add the one declared value: also repairs a WRONG value, not
           # only a missing one. One message, so bind9 applies it atomically.
           ansible.builtin.shell:
@@ -95,7 +95,7 @@
               NOTAUTH(BADKEY): bind9 does not know the key.
             quiet: true
 
-        - name: "Dynamic record — read {{ _dr_fqdn }} back from bind9"
+        - name: "Dynamic record — read back from bind9: {{ _dr_fqdn }}"
           ansible.builtin.command:
             argv: [dig, -p, "{{ _dr_port }}", "@{{ _dr_server }}", "{{ _dr_fqdn }}", "{{ _dr_type }}", +short, +time=3, +tries=2]
           register: _dr_after

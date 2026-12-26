@@ -90,7 +90,7 @@ kea_rebind_timer__default: 6300
 # Safe only where no two hosts share a MAC.
 kea_match_client_id__default: false
 
-# Answer DHCPNAK rather than staying silent when a client REQUESTs an
+# Answer DHCPNAK rather than staying silent when a client requests an
 # address we will not grant. Kea's default is false = ignore, which turns a
 # renumber into a slow mystery: the client retries its old address, gets
 # nothing, limps to lease expiry and only THEN rediscovers.

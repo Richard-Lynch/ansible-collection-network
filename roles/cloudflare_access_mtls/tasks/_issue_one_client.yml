@@ -55,7 +55,7 @@
       -subj {{ ('/CN=' ~ client.common_name) | quote }}
     creates: "{{ _c_csr }}"
 
-- name: "Sign {{ client.name }} with the client CA"
+- name: "Sign with the client CA: {{ client.name }}"
   # -CAcreateserial keeps a serial file in the workdir; it is gitignored along with everything
   # else there. Each client gets a distinct serial, which is what makes per-device revocation
   # meaningful (see the README).

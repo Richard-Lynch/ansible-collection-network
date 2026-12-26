@@ -161,7 +161,7 @@
           before: "{{ _net.ingress[:-1] }}"
           wanted: ["{{ _dev_rule }}"]
           expect: "catch-all"
-        - id: two-catch-alls
+        - id: two-catch-all-rules
           before: "{{ _net.ingress + [{'service': 'http_status:404'}] }}"
           wanted: ["{{ _dev_rule }}"]
           expect: "catch-all"

@@ -26,7 +26,7 @@ VLAN_OPTIONS = {
 
 # Every option this role actually READS is declared here. An undeclared option is not a small gap:
 # Ansible validates ONLY what is declared, so an undeclared `kea_reservations` shape would let a
-# `hw_addres` typo produce a reservation Kea renders without the MAC, and nothing until
+# misspelt `hw_address` produce a reservation Kea renders without the MAC, and nothing until
 # `kea-dhcp4 -t` (or nothing at all) would say so.
 #
 # DEFAULTS ARE GENERATED FROM HERE. The role reads plain names (`kea_pool_offset`) rather than the
@@ -341,7 +341,7 @@ argument_specs = ArgumentSpecs(
                     required=False,
                     default=True,
                     description=[
-                        "Answer DHCPNAK rather than staying silent when a client REQUESTs an",
+                        "Answer DHCPNAK rather than staying silent when a client requests an",
                         "address we will not grant. Kea's default is false = ignore, which turns a",
                         "renumber into a slow mystery: the client retries its old address, gets",
                         "nothing, limps to lease expiry and only THEN rediscovers.",

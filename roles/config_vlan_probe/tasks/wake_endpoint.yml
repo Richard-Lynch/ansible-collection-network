@@ -42,7 +42,7 @@
   # unacknowledged UDP. An endpoint with that defect reads as working forever.
   #
   # Compares each target's broadcast /24 against the addresses READ FROM THE GUEST above, so a
-  # mis-tagged leg cannot satisfy it. Same reasoning as the position assert in main.yml, applied
+  # mistagged leg cannot satisfy it. Same reasoning as the position assert in main.yml, applied
   # to the thing being sent rather than to the legs themselves.
   ansible.builtin.assert:
     that:
@@ -159,7 +159,7 @@
         fail_msg: >-
           The endpoint is answering but with the WRONG configuration. Declared:
           {{ config_vlan_probe_wake_targets.keys() | list | sort | join(', ') }}; loaded:
-          {{ _cvp_wake_health.json.targets | default('(unparseable: ' ~ (_cvp_wake_health.content | default('') | truncate(120)) ~ ')') }}.
+          {{ _cvp_wake_health.json.targets | default('(unparsable: ' ~ (_cvp_wake_health.content | default('') | truncate(120)) ~ ')') }}.
         quiet: true
 
     - name: Report the endpoint

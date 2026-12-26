@@ -37,7 +37,7 @@
 
 - name: Map each leg's broadcast address to the interface that holds it
   # READ FROM THE GUEST'S OWN FACTS, never declared: an interface name written in inventory would
-  # be a second source of truth for "which leg is which", and a mis-tagged netif would then relay
+  # be a second source of truth for "which leg is which", and a mistagged netif would then relay
   # into the wrong segment while reading as configured. (Ansible names an interface's facts with
   # `-` turned into `_`.)
   ansible.builtin.set_fact:

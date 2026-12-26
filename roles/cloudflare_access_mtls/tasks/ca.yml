@@ -90,7 +90,7 @@
   # body, END line) with a `"` before the first line and after the last. openssl then refuses it with
   # "No supported data to decode. Input structure: EncryptedPrivateKeyInfo" — it reads the leading
   # quote and guesses the file is encrypted, which is a thoroughly misleading error for a key that
-  # is merely quoted. Writing that verbatim to disk makes the re-upload path produce an unparseable
+  # is merely quoted. Writing that verbatim to disk makes the re-upload path produce an unparsable
   # CA key; after stripping, the recovered key's public fingerprint matches the original CA's.
   ansible.builtin.set_fact:
     _mtls_ca_key_stored: >-
