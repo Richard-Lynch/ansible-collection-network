@@ -5,4 +5,3 @@
 # lines for the gate's generic rules are published here.
 rfc6598-100  roles/service_headscale/*  Headscale upstream default tailnet prefix, the shared-address range
 gitleaks:generic-api-key  roles/service_bind9_dns/molecule/default/records_vars.yml  synthetic TSIG key for the molecule scenario
-gitleaks:generic-api-key  roles/service_wireguard_peer/molecule/default/converge.yml  synthetic WireGuard key for the molecule scenario
